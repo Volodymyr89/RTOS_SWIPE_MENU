@@ -2,9 +2,9 @@
 CAD.formats=[]
 CAD.pinconfig=Dual
 CAD.provider=
-FREERTOS.FootprintOK=true
+FREERTOS.FootprintOK=false
 FREERTOS.IPParameters=Tasks01,FootprintOK
-FREERTOS.Tasks01=defaultTask,0,128,StartDefaultTask,Default,NULL,Dynamic,NULL,NULL;SDCardWriteTask,-3,128,StartSDCardWriteTask,Default,NULL,Dynamic,NULL,NULL;OledTask,-3,128,StartOledTask,Default,NULL,Dynamic,NULL,NULL;SDCardReadTask,-3,128,StartSDCardReadTask,Default,NULL,Dynamic,NULL,NULL
+FREERTOS.Tasks01=defaultTask,0,128,StartDefaultTask,Default,NULL,Dynamic,NULL,NULL;SDCardWriteTask,-3,128,StartSDCardWriteTask,Default,NULL,Dynamic,NULL,NULL;OledTask,-3,128,StartOledTask,Default,NULL,Dynamic,NULL,NULL;SDCardReadTask,-3,128,StartSDCardReadTask,Default,NULL,Dynamic,NULL,NULL;CreateTasks,-3,128,StartCreateTasks,Default,NULL,Dynamic,NULL,NULL
 File.Version=6
 GPIO.groupedBy=Group By Peripherals
 KeepUserPlacement=false

@@ -25,6 +25,7 @@
 /* USER CODE BEGIN Includes */
 #include "oled_128x32.h"
 #include  "sdcard_lib.h"
+#include "stdbool.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -34,7 +35,15 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+void ButtonDeglitch(uint8_t delay){
+  uint8_t deglitch = delay;
+    while (deglitch--){
+      HAL_Delay(1);
+      if(HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13) == GPIO_PIN_SET){
+          deglitch = delay;
+        }
+    }
+}
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -51,8 +60,9 @@ osThreadId defaultTaskHandle;
 osThreadId SDCardWriteTaskHandle;
 osThreadId OledTaskHandle;
 osThreadId SDCardReadTaskHandle;
+osThreadId CreateTasksHandle;
 /* USER CODE BEGIN PV */
-
+extern bool button_trigger;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -64,6 +74,7 @@ void StartDefaultTask(void const * argument);
 void StartSDCardWriteTask(void const * argument);
 void StartOledTask(void const * argument);
 void StartSDCardReadTask(void const * argument);
+void StartCreateTasks(void const * argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -131,17 +142,9 @@ int main(void)
   osThreadDef(defaultTask, StartDefaultTask, osPriorityNormal, 0, 128);
   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
 
-  /* definition and creation of SDCardWriteTask */
-  osThreadDef(SDCardWriteTask, StartSDCardWriteTask, osPriorityIdle, 0, 128);
-  SDCardWriteTaskHandle = osThreadCreate(osThread(SDCardWriteTask), NULL);
-
-  /* definition and creation of OledTask */
-  osThreadDef(OledTask, StartOledTask, osPriorityIdle, 0, 128);
-  OledTaskHandle = osThreadCreate(osThread(OledTask), NULL);
-
-  /* definition and creation of SDCardReadTask */
-  osThreadDef(SDCardReadTask, StartSDCardReadTask, osPriorityIdle, 0, 128);
-  SDCardReadTaskHandle = osThreadCreate(osThread(SDCardReadTask), NULL);
+  /* definition and creation of CreateTasks */
+  osThreadDef(CreateTasks, StartCreateTasks, osPriorityIdle, 0, 128);
+  CreateTasksHandle = osThreadCreate(osThread(CreateTasks), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -157,7 +160,11 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+    if(button_trigger == true){
+      button_trigger = false;
+      ButtonDeglitch(70);
 
+    }
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
@@ -399,6 +406,35 @@ void StartSDCardReadTask(void const * argument)
     osDelay(1);
   }
   /* USER CODE END StartSDCardReadTask */
+}
+
+/* USER CODE BEGIN Header_StartCreateTasks */
+/**
+* @brief Function implementing the CreateTasks thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartCreateTasks */
+void StartCreateTasks(void const * argument)
+{
+  /* USER CODE BEGIN StartCreateTasks */
+  /* Infinite loop */
+  for(;;)
+  {
+    /* definition and creation of SDCardWriteTask */
+    osThreadDef(SDCardWriteTask, StartSDCardWriteTask, osPriorityIdle, 0, 128);
+    SDCardWriteTaskHandle = osThreadCreate(osThread(SDCardWriteTask), NULL);
+
+    /* definition and creation of OledTask */
+    osThreadDef(OledTask, StartOledTask, osPriorityIdle, 0, 128);
+    OledTaskHandle = osThreadCreate(osThread(OledTask), NULL);
+
+     /* definition and creation of SDCardReadTask */
+   osThreadDef(SDCardReadTask, StartSDCardReadTask, osPriorityIdle, 0, 128);
+    SDCardReadTaskHandle = osThreadCreate(osThread(SDCardReadTask), NULL);
+  }
+  /* USER CODE END StartCreateTasks */
+  vTaskDelete(NULL);
 }
 
 /**
