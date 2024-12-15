@@ -26,6 +26,7 @@
 #include "oled_128x32.h"
 #include  "sdcard_lib.h"
 #include "stdbool.h"
+#include "rtostasks.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -58,7 +59,7 @@ SPI_HandleTypeDef hspi1;
 
 osThreadId defaultTaskHandle;
 osThreadId SDCardWriteTaskHandle;
-osThreadId OledTaskHandle;
+osThreadId OledSwipeMenuTaskHandle;
 osThreadId SDCardReadTaskHandle;
 osThreadId CreateTasksHandle;
 /* USER CODE BEGIN PV */
@@ -72,7 +73,7 @@ static void MX_SPI1_Init(void);
 static void MX_I2C1_Init(void);
 void StartDefaultTask(void const * argument);
 void StartSDCardWriteTask(void const * argument);
-void StartOledTask(void const * argument);
+void StartOledSwipeMenuTask(void const * argument);
 void StartSDCardReadTask(void const * argument);
 void StartCreateTasks(void const * argument);
 
@@ -143,7 +144,7 @@ int main(void)
   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
 
   /* definition and creation of CreateTasks */
-  osThreadDef(CreateTasks, StartCreateTasks, osPriorityIdle, 0, 128);
+  osThreadDef(CreateTasks, StartCreateTasks, osPriorityIdle, 0, 512);
   CreateTasksHandle = osThreadCreate(osThread(CreateTasks), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
@@ -163,6 +164,7 @@ int main(void)
     if(button_trigger == true){
       button_trigger = false;
       ButtonDeglitch(70);
+      osSignalSet(OledSwipeMenuTaskHandle, OLEDSWIPESIGNAL);
 
     }
     /* USER CODE BEGIN 3 */
@@ -343,16 +345,7 @@ static void MX_GPIO_Init(void)
   * @retval None
   */
 /* USER CODE END Header_StartDefaultTask */
-void StartDefaultTask(void const * argument)
-{
-  /* USER CODE BEGIN 5 */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END 5 */
-}
+
 
 /* USER CODE BEGIN Header_StartSDCardWriteTask */
 /**
@@ -361,34 +354,16 @@ void StartDefaultTask(void const * argument)
 * @retval None
 */
 /* USER CODE END Header_StartSDCardWriteTask */
-void StartSDCardWriteTask(void const * argument)
-{
-  /* USER CODE BEGIN StartSDCardWriteTask */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END StartSDCardWriteTask */
-}
 
-/* USER CODE BEGIN Header_StartOledTask */
+
+/* USER CODE BEGIN Header_StartOledSwipeMenuTask */
 /**
-* @brief Function implementing the OledTask thread.
+* @brief Function implementing the OledSwipeMenuTa thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_StartOledTask */
-void StartOledTask(void const * argument)
-{
-  /* USER CODE BEGIN StartOledTask */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END StartOledTask */
-}
+/* USER CODE END Header_StartOledSwipeMenuTask */
+
 
 /* USER CODE BEGIN Header_StartSDCardReadTask */
 /**
@@ -397,16 +372,7 @@ void StartOledTask(void const * argument)
 * @retval None
 */
 /* USER CODE END Header_StartSDCardReadTask */
-void StartSDCardReadTask(void const * argument)
-{
-  /* USER CODE BEGIN StartSDCardReadTask */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END StartSDCardReadTask */
-}
+
 
 /* USER CODE BEGIN Header_StartCreateTasks */
 /**
@@ -415,27 +381,7 @@ void StartSDCardReadTask(void const * argument)
 * @retval None
 */
 /* USER CODE END Header_StartCreateTasks */
-void StartCreateTasks(void const * argument)
-{
-  /* USER CODE BEGIN StartCreateTasks */
-  /* Infinite loop */
-  for(;;)
-  {
-    /* definition and creation of SDCardWriteTask */
-    osThreadDef(SDCardWriteTask, StartSDCardWriteTask, osPriorityIdle, 0, 128);
-    SDCardWriteTaskHandle = osThreadCreate(osThread(SDCardWriteTask), NULL);
 
-    /* definition and creation of OledTask */
-    osThreadDef(OledTask, StartOledTask, osPriorityIdle, 0, 128);
-    OledTaskHandle = osThreadCreate(osThread(OledTask), NULL);
-
-     /* definition and creation of SDCardReadTask */
-   osThreadDef(SDCardReadTask, StartSDCardReadTask, osPriorityIdle, 0, 128);
-    SDCardReadTaskHandle = osThreadCreate(osThread(SDCardReadTask), NULL);
-  }
-  /* USER CODE END StartCreateTasks */
-  vTaskDelete(NULL);
-}
 
 /**
   * @brief  This function is executed in case of error occurrence.
