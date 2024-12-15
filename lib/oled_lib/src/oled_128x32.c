@@ -4,7 +4,7 @@
 #define OLED_128X32
 
 extern I2C_HandleTypeDef hi2c1;
-DMA_HandleTypeDef hdma_i2c1_tx;
+extern DMA_HandleTypeDef hdma_i2c1_tx;
 
 // @var array Chache memory Lcd 4 * 128 = 512
 uint8_t oled_buffer_array[MEM_SIZE] = {SSD1306_DATA_STREAM};
@@ -47,7 +47,7 @@ uint8_t init_ssd1306[] = {
   SSD1306_SET_CHAR_REG,
   0x14,                                                           // 0x8D, Enable charge pump during display on
   SSD1306_DEACT_SCROLL,                                           // 0x2E
-  0xA4,                                                           //follow RAM content A5 set entire display ON
+  0xA4,                                                           //A4 follow RAM content A5 set entire display ON
   SSD1306_DISPLAY_ON,                                             // 0xAF = Set Display ON
 };
 

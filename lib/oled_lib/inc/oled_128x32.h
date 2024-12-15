@@ -79,6 +79,7 @@ extern uint8_t init_oled_array_size;
 extern oled_128x32_possition_t oled_128x32_possition;
 
 oled_status oled_128x32_Init(uint8_t *data, uint8_t size);
+oled_status oled_128x32_Clear(void);
 oled_status oled_128x32_Set_Pixel(uint8_t x, uint8_t y);
 oled_status oled_128x32_Update(uint8_t *data);
 oled_status oled_128x32_DrawChar(char character, uint8_t fonts);

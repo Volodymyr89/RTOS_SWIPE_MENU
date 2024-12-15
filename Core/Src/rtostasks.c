@@ -47,7 +47,7 @@ void StartSDCardWriteTask(void const * argument)
     if(event.value.signals == SDCARDWRITE){
 
      }
-    osDelay(1);
+  // osDelay(1);
   /* USER CODE END StartSDCardWriteTask */
   }
 }
@@ -66,7 +66,7 @@ void StartOledSwipeMenuTask(void const * argument)
     else{
 
     }
-    osDelay(1);
+   // osDelay(1);
   }
   /* USER CODE END StartOledSwipeMenuTask */
 }
@@ -81,7 +81,7 @@ void StartSDCardReadTask(void const * argument)
     if(event.value.signals == SDCARDREAD){
    
    }
-    osDelay(1);
+   // osDelay(1);
   /* USER CODE END StartSDCardReadTask */
   }
 } 
@@ -93,15 +93,15 @@ void StartCreateTasks(void const * argument)
   for(;;)
   {
     /* definition and creation of SDCardWriteTask */
-    osThreadDef(SDCardWriteTask, StartSDCardWriteTask, osPriorityIdle, 0, 128);
+    osThreadDef(SDCardWriteTask, StartSDCardWriteTask, osPriorityNormal, 0, 64);
     SDCardWriteTaskHandle = osThreadCreate(osThread(SDCardWriteTask), NULL);
 
     /* definition and creation of OledTask */
-    osThreadDef(OledSwipeMenuTask, StartOledSwipeMenuTask, osPriorityIdle, 0, 128);
+    osThreadDef(OledSwipeMenuTask, StartOledSwipeMenuTask, osPriorityAboveNormal, 0, 256);
     OledSwipeMenuTaskHandle = osThreadCreate(osThread(OledSwipeMenuTask), NULL);
 
      /* definition and creation of SDCardReadTask */
-   osThreadDef(SDCardReadTask, StartSDCardReadTask, osPriorityIdle, 0, 128);
+   osThreadDef(SDCardReadTask, StartSDCardReadTask, osPriorityNormal, 0, 64);
     SDCardReadTaskHandle = osThreadCreate(osThread(SDCardReadTask), NULL);
     vTaskDelete(NULL);
   }
