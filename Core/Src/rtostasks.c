@@ -2,6 +2,7 @@
 #include "rtostasks.h"
 #include "oled_128x32.h"
 #include "font.h"
+#include "stdbool.h"
 
 extern osThreadId defaultTaskHandle;
 extern osThreadId SDCardWriteTaskHandle;
@@ -9,6 +10,17 @@ extern osThreadId OledSwipeMenuTaskHandle;
 extern osThreadId SDCardReadTaskHandle;
 extern osThreadId CreateTasksHandle;
 
+volatile bool button_trigger = false;
+
+void ButtonDeglitch(uint8_t delay){
+  uint8_t deglitch = delay;
+    while (deglitch--){
+      osDelay(1);
+      if(HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == GPIO_PIN_SET){
+          deglitch = delay;
+        }
+    }
+}
 
 void StartDefaultTask(void const * argument)
 {
@@ -16,7 +28,11 @@ void StartDefaultTask(void const * argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+      if(button_trigger == true){
+       button_trigger = false;
+       ButtonDeglitch(70);
+       osSignalSet(OledSwipeMenuTaskHandle, OLEDSWIPESIGNAL);
+      }
   }
   /* USER CODE END 5 */
 }
@@ -27,9 +43,13 @@ void StartSDCardWriteTask(void const * argument)
   /* Infinite loop */
   for(;;)
   {
+    osEvent event = osSignalWait(SDCARDWRITE, osWaitForever);
+    if(event.value.signals == SDCARDWRITE){
+
+     }
     osDelay(1);
-  }
   /* USER CODE END StartSDCardWriteTask */
+  }
 }
 
 void StartOledSwipeMenuTask(void const * argument)
@@ -40,8 +60,8 @@ void StartOledSwipeMenuTask(void const * argument)
   {
     osEvent event = osSignalWait(OLEDSWIPESIGNAL, osWaitForever);
     if(event.value.signals == OLEDSWIPESIGNAL){
-      oled_128x32_DrawString ("Menu:", FONT_6x8);
-
+      oled_128x32_DrawString ("Menu:", FONT_6x8_);
+      oled_128x32_Update(oled_buffer_array);
     }
     else{
 
@@ -57,10 +77,14 @@ void StartSDCardReadTask(void const * argument)
   /* Infinite loop */
   for(;;)
   {
+    osEvent event = osSignalWait(SDCARDREAD, osWaitForever);
+    if(event.value.signals == SDCARDREAD){
+   
+   }
     osDelay(1);
-  }
   /* USER CODE END StartSDCardReadTask */
-}
+  }
+} 
 
 void StartCreateTasks(void const * argument)
 {

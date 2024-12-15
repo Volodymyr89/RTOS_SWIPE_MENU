@@ -44,7 +44,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-bool button_trigger = false;
+extern volatile bool button_trigger;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/

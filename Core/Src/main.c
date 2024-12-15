@@ -25,7 +25,6 @@
 /* USER CODE BEGIN Includes */
 #include "oled_128x32.h"
 #include  "sdcard_lib.h"
-#include "stdbool.h"
 #include "rtostasks.h"
 /* USER CODE END Includes */
 
@@ -36,15 +35,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-void ButtonDeglitch(uint8_t delay){
-  uint8_t deglitch = delay;
-    while (deglitch--){
-      HAL_Delay(1);
-      if(HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13) == GPIO_PIN_SET){
-          deglitch = delay;
-        }
-    }
-}
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -63,7 +54,7 @@ osThreadId OledSwipeMenuTaskHandle;
 osThreadId SDCardReadTaskHandle;
 osThreadId CreateTasksHandle;
 /* USER CODE BEGIN PV */
-extern bool button_trigger;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -140,11 +131,23 @@ int main(void)
 
   /* Create the thread(s) */
   /* definition and creation of defaultTask */
-  osThreadDef(defaultTask, StartDefaultTask, osPriorityNormal, 0, 128);
+  osThreadDef(defaultTask, StartDefaultTask, osPriorityIdle, 0, 64);
   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
 
+  /* definition and creation of SDCardWriteTask */
+  osThreadDef(SDCardWriteTask, StartSDCardWriteTask, osPriorityNormal, 0, 64);
+  SDCardWriteTaskHandle = osThreadCreate(osThread(SDCardWriteTask), NULL);
+
+  /* definition and creation of OledSwipeMenuTask */
+  osThreadDef(OledSwipeMenuTask, StartOledSwipeMenuTask, osPriorityNormal, 0, 64);
+  OledSwipeMenuTaskHandle = osThreadCreate(osThread(OledSwipeMenuTask), NULL);
+
+  /* definition and creation of SDCardReadTask */
+  osThreadDef(SDCardReadTask, StartSDCardReadTask, osPriorityNormal, 0, 64);
+  SDCardReadTaskHandle = osThreadCreate(osThread(SDCardReadTask), NULL);
+
   /* definition and creation of CreateTasks */
-  osThreadDef(CreateTasks, StartCreateTasks, osPriorityIdle, 0, 512);
+  osThreadDef(CreateTasks, StartCreateTasks, osPriorityAboveNormal, 0, 256);
   CreateTasksHandle = osThreadCreate(osThread(CreateTasks), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
@@ -161,12 +164,7 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-    if(button_trigger == true){
-      button_trigger = false;
-      ButtonDeglitch(70);
-      osSignalSet(OledSwipeMenuTaskHandle, OLEDSWIPESIGNAL);
 
-    }
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
@@ -322,8 +320,8 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : Button_Pin */
   GPIO_InitStruct.Pin = Button_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(Button_GPIO_Port, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
