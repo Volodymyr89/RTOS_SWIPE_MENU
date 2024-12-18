@@ -54,7 +54,6 @@
   #define SSD1306_RESET             (uint8_t)0xE4  // Maybe SW RESET, @source https://github.com/SmingHub/Sming/issues/501
 
 typedef enum status{
-  SSD1306_UNDEFINED,
    SSD1306_OK,
    SSD1306_ERROR
 }oled_status;

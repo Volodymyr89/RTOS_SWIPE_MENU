@@ -70,7 +70,7 @@ oled_status I2C_DMA_Transmit(uint8_t *data_ptr, uint16_t size) {
    return return_status;
 }
 oled_status oled_128x32_Init(uint8_t *data, uint8_t size){
-   uint8_t return_status = SSD1306_UNDEFINED;
+   uint8_t return_status = SSD1306_ERROR;
 
    while(HAL_I2C_GetState(&hi2c1) != HAL_I2C_STATE_READY){}
    if (HAL_I2C_Master_Transmit_DMA(&hi2c1, OLED_I2C_ADDRESS, data, size) == HAL_OK){
@@ -89,7 +89,7 @@ oled_status oled_128x32_Update(uint8_t *data){
 }
 
 oled_status oled_128x32_Set_Position(oled_128x32_possition_t *position, uint8_t posx, uint8_t posy){
-   uint8_t status = SSD1306_UNDEFINED;
+   uint8_t status;
 
    if ((posx > MAX_X) || (posy > MAX_Y)) {                               // if out of range
       return status = SSD1306_ERROR;                                         // out of range
@@ -117,9 +117,11 @@ oled_status oled_128x32_Set_Pixel(uint8_t x, uint8_t y){
    return SSD1306_OK;
 }
 
-oled_status oled_128x32_Clear(void){
-   uint8_t status = SSD1306_UNDEFINED;
-   memset((uint8_t *)oled_buffer_array, 0x00, MEM_SIZE);
+inline oled_status oled_128x32_Clear(void){
+   uint8_t status = SSD1306_ERROR;
+   for(uint8_t i=1; i<MEM_SIZE; i++){
+      oled_buffer_array[i] = 0;
+   }
    status = SSD1306_OK;
 
    return status;
@@ -133,7 +135,7 @@ oled_status oled_128x32_Clear(void){
 
 
 inline oled_status oled_128x32_DrawChar(char character, uint8_t fonts){
-  uint8_t status = SSD1306_UNDEFINED;
+  uint8_t status = SSD1306_ERROR;
   uint8_t columns_number = 0;
   uint8_t char_cols_lenth = 0;
   static uint16_t array_position = 1;
