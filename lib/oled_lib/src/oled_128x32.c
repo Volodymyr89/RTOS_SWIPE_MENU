@@ -90,13 +90,14 @@ oled_status oled_128x32_Update(uint8_t *data){
 
 oled_status oled_128x32_Set_Position(oled_128x32_possition_t *position, uint8_t posx, uint8_t posy){
    uint8_t status;
+   uint8_t page = 0;
 
    if ((posx > MAX_X) || (posy > MAX_Y)) {                               // if out of range
       return status = SSD1306_ERROR;                                         // out of range
    }
    else{
-      position->x = posx;
-      position->y = posy;
+      page =  posy >> 3; // find page
+      position->offset = (posx + (page << 7) + 1) + 1;
       status = SSD1306_OK;   
    }
 
@@ -104,11 +105,9 @@ oled_status oled_128x32_Set_Position(oled_128x32_possition_t *position, uint8_t 
 }
 
 oled_status oled_128x32_Set_Pixel(uint8_t x, uint8_t y){
-
-  uint8_t page = 0;
   uint8_t pixel = 0;
+  uint8_t page = 0;
   static uint32_t index =0;
-  oled_128x32_Set_Position(&oled_128x32_possition, x, y);
   page = y >> 3;                                                  // find page (y / 8)
   pixel = 1 << (y - (page << 3));                                 // which pixel (y % 8)
   index = x + (page << 7) + 1;                                        // update counter
@@ -119,7 +118,7 @@ oled_status oled_128x32_Set_Pixel(uint8_t x, uint8_t y){
 
 inline oled_status oled_128x32_Clear(void){
    uint8_t status = SSD1306_ERROR;
-   for(uint8_t i=1; i<MEM_SIZE; i++){
+   for(uint16_t i=1; i<MEM_SIZE; i++){
       oled_buffer_array[i] = 0;
    }
    status = SSD1306_OK;
@@ -127,18 +126,10 @@ inline oled_status oled_128x32_Clear(void){
    return status;
 }
 
-// inline uint8_t read_byte(const uint8_t* font_array_ptr){
-//    uint8_t byte_to_return = '\0';
-//    byte_to_return = *font_array_ptr;
-//    return byte_to_return;
-// }
-
-
 inline oled_status oled_128x32_DrawChar(char character, uint8_t fonts){
-  uint8_t status = SSD1306_ERROR;
+  uint8_t status;
   uint8_t columns_number = 0;
   uint8_t char_cols_lenth = 0;
-  static uint16_t array_position = 1;
   uint8_t const *chose_font_ptr = NULL;
 
     // Check if character is valid
@@ -165,11 +156,17 @@ inline oled_status oled_128x32_DrawChar(char character, uint8_t fonts){
          break;
       }
       while(columns_number < char_cols_lenth){
-         oled_buffer_array[array_position] = chose_font_ptr[columns_number];
+         oled_buffer_array[oled_128x32_possition.offset] = chose_font_ptr[columns_number];
          columns_number++;
-         array_position++;
+         if(oled_128x32_possition.offset < MEM_SIZE){
+            oled_128x32_possition.offset++;
+         }
+         else{
+             status = SSD1306_ERROR;
+             break;
+         }
+             status = SSD1306_OK;
       }
-      status = SSD1306_OK;
     }
 
    return status;

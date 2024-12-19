@@ -60,8 +60,8 @@ typedef enum status{
 
 
 typedef struct position{
-   uint8_t x;
-   uint8_t y;
+   uint16_t padding_not_use;
+   uint16_t offset;
 }oled_128x32_possition_t;
 
 typedef enum fonts{

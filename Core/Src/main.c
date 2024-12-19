@@ -114,7 +114,7 @@ int main(void)
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
   oled_128x32_Init(init_ssd1306, init_oled_array_size);
-  //oled_128x32_Clear(); // wrong clear!!!!!!
+  oled_128x32_Clear(); 
   oled_128x32_Update(oled_buffer_array);
 
   /* USER CODE END 2 */
