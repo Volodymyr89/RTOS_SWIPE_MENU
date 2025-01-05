@@ -54,6 +54,7 @@ osThreadId SDCardWriteTaskHandle;
 osThreadId OledSwipeMenuTaskHandle;
 osThreadId SDCardReadTaskHandle;
 osThreadId CreateTasksHandle;
+osThreadId DisplayUpdateTaskHandle;
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -69,6 +70,7 @@ void StartSDCardWriteTask(void const * argument);
 void StartOledSwipeMenuTask(void const * argument);
 void StartSDCardReadTask(void const * argument);
 void StartCreateTasks(void const * argument);
+void StartDisplayUpdateTask(void const * argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -144,6 +146,7 @@ int main(void)
   /* definition and creation of CreateTasks */
   osThreadDef(CreateTasks, StartCreateTasks, osPriorityAboveNormal, 0, 256);
   CreateTasksHandle = osThreadCreate(osThread(CreateTasks), NULL);
+
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -390,7 +393,6 @@ static void MX_GPIO_Init(void)
 * @retval None
 */
 /* USER CODE END Header_StartCreateTasks */
-
 
 /**
   * @brief  This function is executed in case of error occurrence.

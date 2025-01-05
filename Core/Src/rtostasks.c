@@ -8,6 +8,7 @@ extern osThreadId defaultTaskHandle;
 extern osThreadId SDCardWriteTaskHandle;
 extern osThreadId OledSwipeMenuTaskHandle;
 extern osThreadId SDCardReadTaskHandle;
+extern osThreadId DisplayUpdateTaskHandle;
 extern osThreadId CreateTasksHandle;
 
 volatile bool button_trigger = false;
@@ -23,20 +24,17 @@ typedef enum buttonstatus{
 
 buttonstatus_t ButtonDeglitch(uint16_t delay){
   uint8_t deglitch = delay;
-  bool button_pressed = false;
-  buttonstatus_t button_status = BUTTON_IDLE;
-    while (deglitch--){
-      if(HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == GPIO_PIN_RESET){
-          button_pressed = true;
-        }
-        else{
-          button_pressed = false;
-          deglitch = delay;
-        }
-    }
-    button_status = (button_pressed == true) ?  BUTTON_ACTIVE : BUTTON_IDLE;
-
-    return button_status;
+  buttonstatus_t status = BUTTON_IDLE;
+      while(HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == GPIO_PIN_RESET){
+            if (deglitch-- > 0){
+              status = BUTTON_ACTIVE;
+              break;
+            }
+            else{
+              status = BUTTON_IDLE;
+            }
+         }
+         return status;
 }
 
 void StartDefaultTask(void const * argument)
@@ -47,7 +45,7 @@ void StartDefaultTask(void const * argument)
   {
       if(button_trigger == true){
         button_trigger = false;
-        if ( ButtonDeglitch(100) == BUTTON_ACTIVE){
+        if ( ButtonDeglitch(50) == BUTTON_ACTIVE){
           osSignalSet(OledSwipeMenuTaskHandle, OLEDSWIPESIGNAL);
         }
       }
@@ -84,7 +82,6 @@ void StartOledSwipeMenuTask(void const * argument)
           menu = 0;
       }
     }
-    oled_128x32_Update(oled_buffer_array);
   }
   /* USER CODE END StartOledSwipeMenuTask */
 }
@@ -119,6 +116,18 @@ void StartSDCardWriteTask(void const * argument)
   }
 }
 
+void StartDisplayUpdateTask(void const * argument)
+{
+  /* USER CODE BEGIN StartDisplayUpdateTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    oled_128x32_Update(oled_buffer_array);
+    osDelay(10);
+  }
+  /* USER CODE END StartDisplayUpdateTask */
+}
+
 void StartCreateTasks(void const * argument)
 {
   /* USER CODE BEGIN StartCreateTasks */
@@ -130,12 +139,16 @@ void StartCreateTasks(void const * argument)
     SDCardWriteTaskHandle = osThreadCreate(osThread(SDCardWriteTask), NULL);
 
     /* definition and creation of OledTask */
-    osThreadDef(OledSwipeMenuTask, StartOledSwipeMenuTask, osPriorityAboveNormal, 0, 128);
+    osThreadDef(OledSwipeMenuTask, StartOledSwipeMenuTask, osPriorityNormal, 0, 64);
     OledSwipeMenuTaskHandle = osThreadCreate(osThread(OledSwipeMenuTask), NULL);
 
      /* definition and creation of SDCardReadTask */
-   osThreadDef(SDCardReadTask, StartSDCardReadTask, osPriorityNormal, 0, 64);
+    osThreadDef(SDCardReadTask, StartSDCardReadTask, osPriorityNormal, 0, 64);
     SDCardReadTaskHandle = osThreadCreate(osThread(SDCardReadTask), NULL);
+
+      /* definition and creation of DisplayUpdateTask */
+    osThreadDef(DisplayUpdateTask, StartDisplayUpdateTask, osPriorityNormal, 0, 64);
+    DisplayUpdateTaskHandle = osThreadCreate(osThread(DisplayUpdateTask), NULL);
     vTaskDelete(NULL);
   }
   /* USER CODE END StartCreateTasks */
