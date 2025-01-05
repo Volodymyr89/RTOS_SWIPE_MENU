@@ -6,10 +6,18 @@
 #include "stm32f1xx_hal.h"
 #include <string.h> 
 
-#define MAX_X                (uint8_t)127
-#define MAX_Y                (uint8_t)31
-#define MEM_SIZE             (uint16_t)513
-#define OLED_I2C_ADDRESS     (uint8_t)(0x3C<<1)
+#define OLED_128X32
+//#define OLED_128X64
+
+#define MAX_X                   (uint8_t)127
+#if defined OLED_128X32
+   #define MAX_Y                (uint8_t)31
+   #define MEM_SIZE             (uint16_t)513
+#else
+   #define MAX_Y                (uint8_t)63
+   #define MEM_SIZE             (uint16_t)1024
+#endif
+#define OLED_I2C_ADDRESS        (uint8_t)(0x3C<<1)
 
 
   // Command definition

@@ -117,6 +117,7 @@ int main(void)
   oled_128x32_Clear(); 
   oled_128x32_Update(oled_buffer_array);
 
+
   /* USER CODE END 2 */
 
   /* USER CODE BEGIN RTOS_MUTEX */

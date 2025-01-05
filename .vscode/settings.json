@@ -8,7 +8,8 @@
         "sd_card_lib.h": "c",
         "oled_128x32.h": "c",
         "sdcard_lib.h": "c",
-        "font.h": "c"
+        "font.h": "c",
+        "compare": "c"
     },
     "C_Cpp.errorSquiggles": "enabled",
 }

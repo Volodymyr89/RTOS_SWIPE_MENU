@@ -1,14 +1,20 @@
 #include "oled_128x32.h"
 #include "font.h"
 
-#define OLED_128X32
+#if !defined  (OLED_128X32) || (OLED_128X64)
+   #warning ################ Please define OLED Display Type ################################
+#endif
 
 extern I2C_HandleTypeDef hi2c1;
 extern DMA_HandleTypeDef hdma_i2c1_tx;
 
-// @var array Chache memory Lcd 4 * 128 = 512
-uint8_t oled_buffer_array[MEM_SIZE] = {SSD1306_DATA_STREAM};
-uint8_t _counter = 0;
+#if defined OLED_128X32
+   // @var array Chache memory Lcd 4 * 128 = 512
+   uint8_t oled_buffer_array[MEM_SIZE] = {SSD1306_DATA_STREAM};
+   uint8_t _counter = 0;
+#else
+
+#endif
 
 
 uint8_t init_ssd1306[] = {         
@@ -30,9 +36,13 @@ uint8_t init_ssd1306[] = {
   SSD1306_SEG_REMAP_OP,                                           // 0xA0 / remap 0xA1
   SSD1306_COM_SCAN_DIR_OP,                                        // 0xC0 / remap 0xC8
   SSD1306_COM_PIN_CONF,
-  0x02,                                                           // 0xDA, 0x12 - Disable COM Left/Right remap, Alternative COM pin configuration
+  #if defined OLED_128X32
+    0x02,                                                           // 0xDA, 0x12 - Disable COM Left/Right remap, Alternative COM pin configuration
                                                                   // 0x12 - for 128 x 64 version
                                                                   // 0x02 - for 128 x 32 version
+  #else
+   0x12,
+  #endif
   SSD1306_SET_CONTRAST,
   0xF0,                                                           // 0x81, 0x7F - reset value (max 0xFF)
   SSD1306_DIS_ENT_DISP_ON,                                        // 0xA4
@@ -51,8 +61,11 @@ uint8_t init_ssd1306[] = {
   SSD1306_DISPLAY_ON,                                             // 0xAF = Set Display ON
 };
 
-
-oled_128x32_possition_t oled_128x32_possition = {0, 0};
+#if defined OLED_128X32
+   oled_128x32_possition_t oled_128x32_possition = {0, 0};
+#else
+   oled_128x32_possition_t oled_128x64_possition = {0, 0};
+#endif
 
 uint8_t init_oled_array_size = (sizeof(init_ssd1306)/sizeof(init_ssd1306[0]));
 
