@@ -57,9 +57,11 @@ void StartOledSwipeMenuTask(void const * argument)
 {
   /* USER CODE BEGIN StartOledSwipeMenuTask */
   static uint8_t menu = 0;
+ // UBaseType_t Stack = 0;
   /* Infinite loop */
   for(;;)
   {
+   // Stack = uxTaskGetStackHighWaterMark(NULL);
     osEvent event = osSignalWait(OLEDSWIPESIGNAL, osWaitForever);
     if(event.value.signals == OLEDSWIPESIGNAL){
        switch(menu){

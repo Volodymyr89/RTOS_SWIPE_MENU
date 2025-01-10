@@ -50,11 +50,21 @@ DMA_HandleTypeDef hdma_i2c1_tx;
 SPI_HandleTypeDef hspi1;
 
 osThreadId defaultTaskHandle;
+uint32_t defaultTaskBuffer[ 64 ];
+osStaticThreadDef_t defaultTaskControlBlock;
 osThreadId SDCardWriteTaskHandle;
+uint32_t SDCardWriteTaskBuffer[ 64 ];
+osStaticThreadDef_t SDCardWriteTaskControlBlock;
 osThreadId OledSwipeMenuTaskHandle;
+uint32_t OledSwipeMenuTaskBuffer[ 64 ];
+osStaticThreadDef_t OledSwipeMenuTaskControlBlock;
 osThreadId SDCardReadTaskHandle;
+uint32_t SDCardReadTaskBuffer[ 64 ];
+osStaticThreadDef_t SDCardReadTaskControlBlock;
 osThreadId CreateTasksHandle;
 osThreadId DisplayUpdateTaskHandle;
+uint32_t DisplayUpdateTaskBuffer[ 64 ];
+osStaticThreadDef_t DisplayUpdateTaskControlBlock;
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -140,13 +150,16 @@ int main(void)
 
   /* Create the thread(s) */
   /* definition and creation of defaultTask */
-  osThreadDef(defaultTask, StartDefaultTask, osPriorityIdle, 0, 64);
+  osThreadStaticDef(defaultTask, StartDefaultTask, osPriorityIdle, 0, 64, defaultTaskBuffer, &defaultTaskControlBlock);
   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
 
   /* definition and creation of CreateTasks */
-  osThreadDef(CreateTasks, StartCreateTasks, osPriorityAboveNormal, 0, 256);
+  osThreadDef(CreateTasks, StartCreateTasks, osPriorityAboveNormal, 0, 320);
   CreateTasksHandle = osThreadCreate(osThread(CreateTasks), NULL);
 
+  /* definition and creation of DisplayUpdateTask */
+  osThreadStaticDef(DisplayUpdateTask, StartDisplayUpdateTask, osPriorityNormal, 0, 64, DisplayUpdateTaskBuffer, &DisplayUpdateTaskControlBlock);
+  DisplayUpdateTaskHandle = osThreadCreate(osThread(DisplayUpdateTask), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
