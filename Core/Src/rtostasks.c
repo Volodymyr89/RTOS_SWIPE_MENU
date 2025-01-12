@@ -4,12 +4,24 @@
 #include "font.h"
 #include "stdbool.h"
 
-extern osThreadId defaultTaskHandle;
-extern osThreadId SDCardWriteTaskHandle;
-extern osThreadId OledSwipeMenuTaskHandle;
-extern osThreadId SDCardReadTaskHandle;
-extern osThreadId DisplayUpdateTaskHandle;
-extern osThreadId CreateTasksHandle;
+
+osThreadId defaultTaskHandle;
+uint32_t defaultTaskBuffer[ 64 ];
+osStaticThreadDef_t defaultTaskControlBlock;
+
+osThreadId SDCardWriteTaskHandle;
+uint32_t SDCardWriteTaskBuffer[ 64 ];
+osStaticThreadDef_t SDCardWriteTaskControlBlock;
+osThreadId OledSwipeMenuTaskHandle;
+uint32_t OledSwipeMenuTaskBuffer[ 64 ];
+osStaticThreadDef_t OledSwipeMenuTaskControlBlock;
+osThreadId SDCardReadTaskHandle;
+uint32_t SDCardReadTaskBuffer[ 64 ];
+osStaticThreadDef_t SDCardReadTaskControlBlock;
+
+osThreadId DisplayUpdateTaskHandle;
+uint32_t DisplayUpdateTaskBuffer[ 64 ];
+osStaticThreadDef_t DisplayUpdateTaskControlBlock;
 
 volatile bool button_trigger = false;
 
@@ -136,20 +148,23 @@ void StartCreateTasks(void const * argument)
   /* Infinite loop */
   for(;;)
   {
+      /* definition and creation of defaultTask */
+    osThreadStaticDef(defaultTask, StartDefaultTask, osPriorityIdle, 0, 64, defaultTaskBuffer, &defaultTaskControlBlock);
+    defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
     /* definition and creation of SDCardWriteTask */
-    osThreadDef(SDCardWriteTask, StartSDCardWriteTask, osPriorityNormal, 0, 64);
+    osThreadStaticDef(SDCardWriteTask, StartSDCardWriteTask, osPriorityNormal, 0, 64, SDCardWriteTaskBuffer, &SDCardWriteTaskControlBlock);
     SDCardWriteTaskHandle = osThreadCreate(osThread(SDCardWriteTask), NULL);
 
     /* definition and creation of OledTask */
-    osThreadDef(OledSwipeMenuTask, StartOledSwipeMenuTask, osPriorityNormal, 0, 64);
-    OledSwipeMenuTaskHandle = osThreadCreate(osThread(OledSwipeMenuTask), NULL);
+     osThreadStaticDef(OledSwipeMenuTask, StartOledSwipeMenuTask, osPriorityNormal, 0, 64, OledSwipeMenuTaskBuffer, &OledSwipeMenuTaskControlBlock);
+     OledSwipeMenuTaskHandle = osThreadCreate(osThread(OledSwipeMenuTask), NULL);
 
      /* definition and creation of SDCardReadTask */
-    osThreadDef(SDCardReadTask, StartSDCardReadTask, osPriorityNormal, 0, 64);
+    osThreadStaticDef(SDCardReadTask, StartSDCardReadTask, osPriorityNormal, 0, 64, SDCardReadTaskBuffer, &SDCardReadTaskControlBlock);
     SDCardReadTaskHandle = osThreadCreate(osThread(SDCardReadTask), NULL);
 
       /* definition and creation of DisplayUpdateTask */
-    osThreadDef(DisplayUpdateTask, StartDisplayUpdateTask, osPriorityNormal, 0, 64);
+    osThreadStaticDef(DisplayUpdateTask, StartDisplayUpdateTask, osPriorityNormal, 0, 64, DisplayUpdateTaskBuffer, &DisplayUpdateTaskControlBlock);
     DisplayUpdateTaskHandle = osThreadCreate(osThread(DisplayUpdateTask), NULL);
     vTaskDelete(NULL);
   }
