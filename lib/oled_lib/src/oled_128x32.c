@@ -36,13 +36,9 @@ uint8_t init_ssd1306[] = {
   SSD1306_SEG_REMAP_OP,                                           // 0xA0 / remap 0xA1
   SSD1306_COM_SCAN_DIR_OP,                                        // 0xC0 / remap 0xC8
   SSD1306_COM_PIN_CONF,
-  #if defined OLED_128X32
-    0x02,                                                           // 0xDA, 0x12 - Disable COM Left/Right remap, Alternative COM pin configuration
+  0x02,                                                           // 0xDA, 0x12 - Disable COM Left/Right remap, Alternative COM pin configuration
                                                                   // 0x12 - for 128 x 64 version
                                                                   // 0x02 - for 128 x 32 version
-  #else
-   0x12,
-  #endif
   SSD1306_SET_CONTRAST,
   0xF0,                                                           // 0x81, 0x7F - reset value (max 0xFF)
   SSD1306_DIS_ENT_DISP_ON,                                        // 0xA4
@@ -57,7 +53,7 @@ uint8_t init_ssd1306[] = {
   SSD1306_SET_CHAR_REG,
   0x14,                                                           // 0x8D, Enable charge pump during display on
   SSD1306_DEACT_SCROLL,                                           // 0x2E
-  0xA4,                                                           //A4 follow RAM content A5 set entire display ON
+  0xA4,                                                           //follow RAM content A5 set entire display ON
   SSD1306_DISPLAY_ON,                                             // 0xAF = Set Display ON
 };
 

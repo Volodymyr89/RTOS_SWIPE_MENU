@@ -14,17 +14,17 @@
 # target
 ######################################
 TARGET = Generated
-
-
 ######################################
 # building variables
 ######################################
 # debug build?
-DEBUG = 1
+DEBUG     ?=
 # optimization
-OPT = -O0
-
-
+ifeq ($(DEBUG), 1)
+	OPT = -O0 # no optimissation
+else
+	OPT = -Os #optimise for speed
+endif
 #######################################
 # paths
 #######################################
@@ -65,7 +65,6 @@ Middlewares/Third_Party/FatFs/src/diskio.c \
 Middlewares/Third_Party/FatFs/src/ff.c \
 Middlewares/Third_Party/FatFs/src/ff_gen_drv.c \
 Middlewares/Third_Party/FatFs/src/option/syscall.c \
-Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c\ \
 Core/Src/freertos.c \
 Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_i2c.c \
 Middlewares/Third_Party/FreeRTOS/Source/croutine.c \
@@ -182,7 +181,6 @@ LDFLAGS = $(MCU) -specs=nano.specs -T$(LDSCRIPT) $(LIBDIR) $(LIBS) -Wl,-Map=$(BU
 # default action: build all
 all: $(BUILD_DIR)/$(TARGET).elf $(BUILD_DIR)/$(TARGET).hex $(BUILD_DIR)/$(TARGET).bin
 
-
 #######################################
 # build the application
 #######################################
@@ -230,8 +228,8 @@ clean:
 # Flash Program ST-Link
 #######################################
 # Paths and Files
-FIRMWARE = build/Generated.hex # Replace with the actual path to your firmware
-STLINK_CLI = ST-LINK_CLI.exe # Path to ST-Link CLI (ensure it's in PATH or provide full path)
+FIRMWARE = build/Generated.bin # Replace with the actual path to your firmware
+STLINK_CLI = /usr/bin/stlink-gui# Path to ST-Link CLI (ensure it's in PATH or provide full path)
 FLASH_ADDRESS = 0x08000000   # Flash start address for STM32F103
 # Flash Target
 flash_st_link:

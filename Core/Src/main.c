@@ -113,7 +113,8 @@ int main(void)
   oled_128x32_Init(init_ssd1306, init_oled_array_size);
   oled_128x32_Clear(); 
   oled_128x32_Update(oled_buffer_array);
-
+    uint32_t tick;
+  tick = HAL_GetTick();
 
   /* USER CODE END 2 */
 

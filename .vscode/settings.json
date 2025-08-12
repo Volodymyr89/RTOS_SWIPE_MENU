@@ -1,6 +1,6 @@
 {
-    "cortex-debug.openocdPath": "C:/Program Files (x86)/openocd-v0.12.0-i686-w64-mingw32/bin/openocd",
-    "cortex-debug.gdbPath": "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/13.3 rel1/bin/arm-none-eabi-gdb",
+    "cortex-debug.openocdPath": "/usr/bin/openocd",
+    "cortex-debug.gdbPath": "${workspaceRoot}/tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-gdb",
     "files.associations": {
         "main.h": "c",
         "stm32f1xx_hal.h": "c",
@@ -9,7 +9,9 @@
         "oled_128x32.h": "c",
         "sdcard_lib.h": "c",
         "font.h": "c",
-        "compare": "c"
+        "compare": "c",
+        "cstdint": "c",
+        "typeinfo": "c"
     },
     "C_Cpp.errorSquiggles": "enabled",
 }
