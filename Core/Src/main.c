@@ -110,11 +110,7 @@ int main(void)
   MX_FATFS_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-  oled_128x32_Init(init_ssd1306, init_oled_array_size);
-  oled_128x32_Clear(); 
-  oled_128x32_Update(oled_buffer_array);
-    uint32_t tick;
-  tick = HAL_GetTick();
+  oled_128x32_Init(init_ssd1306, init_oled_array_size); // NOTE, the simplicity of this init gives us proper text possition only after power down/up cycle ? not after reset
 
   /* USER CODE END 2 */
 

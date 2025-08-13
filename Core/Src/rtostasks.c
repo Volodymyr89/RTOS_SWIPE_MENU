@@ -28,20 +28,17 @@ volatile bool button_trigger = false;
 
 extern oled_128x32_possition_t oled_128x32_possition;
 
-
-
-
 typedef enum buttonstatus{
-   BUTTON_ACTIVE,
+   BUTTON_PRESSED,
    BUTTON_IDLE
 }buttonstatus_t;
 
 buttonstatus_t ButtonDeglitch(uint16_t delay){
   uint8_t deglitch = delay;
   buttonstatus_t status = BUTTON_IDLE;
-      while(HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == GPIO_PIN_RESET){
+      while(HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == GPIO_PIN_RESET && status == BUTTON_IDLE){
             if (deglitch-- > 0){
-              status = BUTTON_ACTIVE;
+              status = BUTTON_PRESSED;
               break;
             }
             else{
@@ -59,7 +56,7 @@ void StartDefaultTask(void const * argument)
   {
       if(button_trigger == true){
         button_trigger = false;
-        if ( ButtonDeglitch(50) == BUTTON_ACTIVE){
+        if ( ButtonDeglitch(80) == BUTTON_PRESSED){
           osSignalSet(OledSwipeMenuTaskHandle, OLEDSWIPESIGNAL);
         }
       }
@@ -81,18 +78,13 @@ void StartOledSwipeMenuTask(void const * argument)
        switch(menu){
         case 0:
           oled_128x32_Clear();
-          oled_128x32_Set_Position(&oled_128x32_possition, 9, 2);
-          oled_128x32_DrawString ("SDCARD_W", FONT_6x8_);
+          oled_128x32_Set_Position(&oled_128x32_possition, 40, 16);
+          oled_128x32_DrawString ("SD_WRITE", FONT_6x8_);
       break;
         case 1:
           oled_128x32_Clear();
-          oled_128x32_Set_Position(&oled_128x32_possition, 9, 2);
-          oled_128x32_DrawString ("SDCARD_R", FONT_6x8_);
-      break;
-        case 2:
-          oled_128x32_Clear();
-          oled_128x32_Set_Position(&oled_128x32_possition, 9, 2);
-          oled_128x32_DrawString ("SDCARD_R", FONT_6x8_);
+          oled_128x32_Set_Position(&oled_128x32_possition, 40, 16);
+          oled_128x32_DrawString ("SD_READ", FONT_6x8_);
       break;
     }
       if(menu < MAX_MENU_COUNT){

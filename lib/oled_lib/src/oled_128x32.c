@@ -18,10 +18,8 @@ extern DMA_HandleTypeDef hdma_i2c1_tx;
 
 
 uint8_t init_ssd1306[] = {         
-  0x00,
+  SSD1306_COMMAND_STREAM,
   SSD1306_DISPLAY_OFF,                                            // 0xAE = Set Display OFF
-  SSD1306_COMMAND,                                                 // send command
-
   SSD1306_SET_MUX_RATIO,
    0x1F,                                                           // 0xA8 - 0x3F for 128 x 64 version (64MUX)  
                                                                   //  - 0x1F for 128 x 32 version (32MUX)
@@ -56,6 +54,8 @@ uint8_t init_ssd1306[] = {
   0xA4,                                                           //follow RAM content A5 set entire display ON
   SSD1306_DISPLAY_ON,                                             // 0xAF = Set Display ON
 };
+
+
 
 #if defined OLED_128X32
    oled_128x32_possition_t oled_128x32_possition = {0, 0};
