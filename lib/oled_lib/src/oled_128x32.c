@@ -208,8 +208,6 @@ inline oled_status oled_128x32_DrawChar(char character, uint8_t fonts, bool scro
 
 void scroll_through_display(char *str, uint8_t fonts, bool scroll, uint8_t scroll_untill){
   uint8_t len = strlen(str);
-
-  if(scroll){
       while (len > 0) {
         oled_128x32_DrawChar (str[--len], fonts, scroll);
       }
@@ -225,7 +223,6 @@ void scroll_through_display(char *str, uint8_t fonts, bool scroll, uint8_t scrol
 
          }
       }
-  }
 }
 
 void oled_128x32_DrawString (char *str, uint8_t fonts, bool scroll){
