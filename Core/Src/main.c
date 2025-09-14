@@ -134,6 +134,7 @@ int main(void)
   /* definition and creation of CreateTasks */
   osThreadDef(CreateTasks, StartCreateTasks, osPriorityAboveNormal, 0, 320);
   CreateTasksHandle = osThreadCreate(osThread(CreateTasks), NULL);
+  oled_128x32_Set_Position(&oled_128x32_possition, 0, 16);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -210,7 +211,7 @@ static void MX_I2C1_Init(void)
 
   /* USER CODE END I2C1_Init 1 */
   hi2c1.Instance = I2C1;
-  hi2c1.Init.ClockSpeed = 100000;
+  hi2c1.Init.ClockSpeed = 400000;
   hi2c1.Init.DutyCycle = I2C_DUTYCYCLE_2;
   hi2c1.Init.OwnAddress1 = 0;
   hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;

@@ -4,6 +4,7 @@
 #include "stdint.h"
 #include "stdlib.h"
 #include "stm32f1xx_hal.h"
+#include "stdbool.h"
 #include <string.h> 
 
 #define OLED_128X32
@@ -68,7 +69,7 @@ typedef enum status{
 
 
 typedef struct position{
-   uint16_t padding_not_use;
+   uint16_t x_pos;
    uint16_t offset;
 }oled_128x32_possition_t;
 
@@ -89,8 +90,9 @@ oled_status oled_128x32_Init(uint8_t *data, uint8_t size);
 oled_status oled_128x32_Clear(void);
 oled_status oled_128x32_Set_Pixel(uint8_t x, uint8_t y);
 oled_status oled_128x32_Update(uint8_t *data);
-oled_status oled_128x32_DrawChar(char character, uint8_t fonts);
+oled_status oled_128x32_DrawChar(char character, uint8_t fonts, bool scroll);
 oled_status oled_128x32_Set_Position(oled_128x32_possition_t *position, uint8_t posx, uint8_t posy);
-void oled_128x32_DrawString (char *str, uint8_t fonts);
+void oled_128x32_DrawString (char *str, uint8_t fonts, bool scroll);
+void scroll_through_display(char *str, uint8_t fonts, bool scroll, uint8_t scroll_untill);
 oled_status I2C_DMA_Transmit(uint8_t *data_ptr, uint16_t size);
 #endif

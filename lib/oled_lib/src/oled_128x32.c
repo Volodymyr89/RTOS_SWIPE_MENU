@@ -1,6 +1,7 @@
 #include "oled_128x32.h"
 #include "font.h"
 
+
 #if !defined  (OLED_128X32) || (OLED_128X64)
    #warning ################ Please define OLED Display Type ################################
 #endif
@@ -100,6 +101,10 @@ oled_status oled_128x32_Update(uint8_t *data){
 oled_status oled_128x32_Set_Position(oled_128x32_possition_t *position, uint8_t posx, uint8_t posy){
    uint8_t status;
    uint8_t page = 0;
+   page =  posy >> 3; // find page
+   position->x_pos = posx;
+   position->offset = (posx + (page << 7) + 1) + 1;
+   status = SSD1306_OK;   
 
    if ((posx > MAX_X) || (posy > MAX_Y)) {                               // if out of range
       return status = SSD1306_ERROR;                                         // out of range
@@ -135,7 +140,9 @@ inline oled_status oled_128x32_Clear(void){
    return status;
 }
 
-inline oled_status oled_128x32_DrawChar(char character, uint8_t fonts){
+static uint16_t total_shift = 0; // global variable for scroll function
+
+inline oled_status oled_128x32_DrawChar(char character, uint8_t fonts, bool scroll){
   uint8_t status;
   uint8_t columns_number = 0;
   uint8_t char_cols_lenth = 0;
@@ -164,27 +171,66 @@ inline oled_status oled_128x32_DrawChar(char character, uint8_t fonts){
          default:
          break;
       }
-      while(columns_number < char_cols_lenth){
-         oled_buffer_array[oled_128x32_possition.offset] = chose_font_ptr[columns_number];
-         columns_number++;
-         if(oled_128x32_possition.offset < MEM_SIZE){
-            oled_128x32_possition.offset++;
+      if (scroll == true){ // if scroll is activated text will be shifting  to right in runtime
+         columns_number = char_cols_lenth;
+         uint8_t char_shift = 0;
+         while(char_shift < char_cols_lenth){
+            oled_buffer_array[oled_128x32_possition.offset] = chose_font_ptr[columns_number--];
+            total_shift++;
+            char_shift++;
+            oled_128x32_Update(oled_buffer_array);
+            for(uint8_t i = total_shift; i > 0; i--){
+               oled_buffer_array[oled_128x32_possition.offset+i] = oled_buffer_array[oled_128x32_possition.offset+i-1];
+            }
+            if(total_shift + oled_128x32_possition.x_pos >= MAX_X){ // when text reach the end of screen start clearing from begining
+               oled_buffer_array[oled_128x32_possition.offset + total_shift--] = 0x00; // clear string characters when they reach limit on screen
+
+            }
          }
-         else{
-             status = SSD1306_ERROR;
-             break;
+      }
+      else{
+         while(columns_number < char_cols_lenth){
+            oled_buffer_array[oled_128x32_possition.offset] = chose_font_ptr[columns_number];
+            columns_number++;
+            if(oled_128x32_possition.offset < MEM_SIZE){
+               oled_128x32_possition.offset++;
+            }
+            else{
+               status = SSD1306_ERROR;
+               break;
+            }
          }
-             status = SSD1306_OK;
       }
     }
 
    return status;
 }
 
-void oled_128x32_DrawString (char *str, uint8_t fonts)
-{
-  uint32_t i = 0;
-  while (str[i] != '\0') {
-    oled_128x32_DrawChar (str[i++], fonts);
+void scroll_through_display(char *str, uint8_t fonts, bool scroll, uint8_t scroll_untill){
+  uint8_t len = strlen(str);
+
+  if(scroll){
+      while (len > 0) {
+        oled_128x32_DrawChar (str[--len], fonts, scroll);
+      }
+      oled_buffer_array[oled_128x32_possition.offset] = 0x00;
+      while(scroll_untill--){                     
+         total_shift++;
+         oled_128x32_Update(oled_buffer_array);
+         for(uint16_t i = total_shift; i > 0; i--){
+            oled_buffer_array[oled_128x32_possition.offset+i] = oled_buffer_array[oled_128x32_possition.offset+i-1];
+         }
+         if(total_shift + oled_128x32_possition.x_pos >= MAX_X){ // when text reach the end of screen start clearing from begining
+            oled_buffer_array[oled_128x32_possition.offset + total_shift--] = 0x00; // clear string characters when they reach limit on screen
+
+         }
+      }
   }
 }
+
+void oled_128x32_DrawString (char *str, uint8_t fonts, bool scroll){
+    while (*str != '\0') {
+       oled_128x32_DrawChar (*str++, fonts, scroll);
+    }
+}
+
