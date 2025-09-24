@@ -11,16 +11,17 @@
         "font.h": "c",
         "compare": "c",
         "cstdint": "c",
-        "typeinfo": "c"
+        "typeinfo": "c",
+        "stdint.h": "c"
     },
     "C_Cpp.errorSquiggles": "enabled",
     //c-lang beautifier
-    "[c]": {
-        "editor.defaultFormatter": "ms-vscode.cpptools"
-    },
-    "[cpp]": {
-        "editor.defaultFormatter": "ms-vscode.cpptools"
-    },
-    "editor.formatOnSave": true,
-    "C_Cpp.clang_format_fallbackStyle": "Google"
+    // "[c]": {
+    //     "editor.defaultFormatter": "ms-vscode.cpptools"
+    // },
+    // "[cpp]": {
+    //     "editor.defaultFormatter": "ms-vscode.cpptools"
+    // },
+    // "editor.formatOnSave": true,
+    // "C_Cpp.clang_format_fallbackStyle": "Google"
 }

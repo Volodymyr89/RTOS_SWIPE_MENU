@@ -24,13 +24,13 @@
 #define __FONT_H__
 
   // includes
-
+  #include <stdint.h>
   // Characters definition
   // -----------------------------------
   // number of columns for chars
-  #define CHARS_COLS_LENGTH_5x8  5
-  #define CHARS_COLS_LENGTH_6x8  6
-  #define CHARS_COLS_LENGTH_8x8  8
+  #define CHARS_COLS_LENGTH_5x8  (uint8_t)5
+  #define CHARS_COLS_LENGTH_6x8  (uint8_t)6
+  #define CHARS_COLS_LENGTH_8x8  (uint8_t)8
 
   // @const Characters
   static const uint8_t FONT_5x8[][CHARS_COLS_LENGTH_5x8] = {

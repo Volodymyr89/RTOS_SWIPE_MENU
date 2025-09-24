@@ -68,8 +68,7 @@ oled_status I2C_DMA_Transmit(uint8_t *data_ptr, uint16_t size) {
 
   while (HAL_I2C_GetState(&hi2c1) != HAL_I2C_STATE_READY) {
   }
-  if (HAL_I2C_Master_Transmit_DMA(&hi2c1, OLED_I2C_ADDRESS, data_ptr, size) ==
-      HAL_OK) {
+  if (HAL_I2C_Master_Transmit_DMA(&hi2c1, OLED_I2C_ADDRESS, data_ptr, size) == HAL_OK) {
     return_status = SSD1306_OK;
   } else {
     return_status = SSD1306_ERROR;
@@ -80,8 +79,7 @@ oled_status I2C_DMA_Transmit(uint8_t *data_ptr, uint16_t size) {
 oled_status oled_128x32_Init(uint8_t *data, uint8_t size) {
   uint8_t return_status = SSD1306_ERROR;
 
-  while (HAL_I2C_GetState(&hi2c1) != HAL_I2C_STATE_READY) {
-  }
+  while (HAL_I2C_GetState(&hi2c1) != HAL_I2C_STATE_READY) {}
   if (HAL_I2C_Master_Transmit_DMA(&hi2c1, OLED_I2C_ADDRESS, data, size) ==
       HAL_OK) {
     return_status = SSD1306_OK;
@@ -98,7 +96,7 @@ oled_status oled_128x32_Update(uint8_t *data) {
 
 oled_status oled_128x32_Set_Position(oled_128x32_possition_t *position,
                                      uint8_t posx, uint8_t posy) {
-  uint8_t status;
+  uint8_t status = SSD1306_ERROR;
   uint8_t page = 0;
   page = posy >> 3;  // find page
   position->x_pos = posx;
@@ -169,23 +167,19 @@ inline oled_status oled_128x32_DrawChar(char character, uint8_t fonts,
     }
     if (scroll == true) {  // if scroll is activated text will be shifting  to
                            // right in runtime
-      columns_number = char_cols_lenth;
+      columns_number = char_cols_lenth - 1;
       uint8_t char_shift = 0;
       while (char_shift < char_cols_lenth) {
-        oled_buffer_array[oled_128x32_possition.offset] =
-            chose_font_ptr[columns_number--];
+        oled_buffer_array[oled_128x32_possition.offset] = chose_font_ptr[columns_number];
+        oled_128x32_Update(oled_buffer_array);
+        columns_number--;
         total_shift++;
         char_shift++;
-        oled_128x32_Update(oled_buffer_array);
         for (uint8_t i = total_shift; i > 0; i--) {
-          oled_buffer_array[oled_128x32_possition.offset + i] =
-              oled_buffer_array[oled_128x32_possition.offset + i - 1];
+          oled_buffer_array[oled_128x32_possition.offset + i] = oled_buffer_array[oled_128x32_possition.offset + i - 1];
         }
-        if (total_shift + oled_128x32_possition.x_pos >=
-            MAX_X) {  // when text reach the end of screen start clearing from
-                      // begining
-          oled_buffer_array[oled_128x32_possition.offset + total_shift--] =
-              0x00;  // clear string characters when they reach limit on screen
+        if (total_shift + oled_128x32_possition.x_pos >=MAX_X) {  // when text reach the end of screen start clearing from// begining
+          oled_buffer_array[oled_128x32_possition.offset + total_shift--] = 0x00;  // clear string characters when they reach limit on screen
         }
       }
     } else {
@@ -206,11 +200,10 @@ inline oled_status oled_128x32_DrawChar(char character, uint8_t fonts,
   return status;
 }
 
-void scroll_through_display(char *str, uint8_t fonts, bool scroll,
-                            uint8_t scroll_untill) {
+void scroll_through_display(char *str, uint8_t fonts, uint8_t scroll_untill) {
   uint8_t len = strlen(str);
   while (len > 0) {
-    oled_128x32_DrawChar(str[--len], fonts, scroll);
+    oled_128x32_DrawChar(str[--len], fonts, true);
   }
   oled_buffer_array[oled_128x32_possition.offset] = 0x00;
   while (scroll_untill--) {
@@ -229,8 +222,8 @@ void scroll_through_display(char *str, uint8_t fonts, bool scroll,
   }
 }
 
-void oled_128x32_DrawString(char *str, uint8_t fonts, bool scroll) {
+void oled_128x32_DrawString(char *str, uint8_t fonts) {
   while (*str != '\0') {
-    oled_128x32_DrawChar(*str++, fonts, scroll);
+    oled_128x32_DrawChar(*str++, fonts, false);
   }
 }

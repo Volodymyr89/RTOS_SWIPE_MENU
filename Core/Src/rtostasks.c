@@ -1,10 +1,11 @@
-#include "rtostasks.h"
 
-#include "cmsis_os.h"
 #include "font.h"
 #include "oled_128x32.h"
 #include "stdbool.h"
-#include "stdint.h"
+#include "rtostasks.h"
+#include "cmsis_os.h"
+
+volatile bool button_trigger = false;
 
 osThreadId defaultTaskHandle;
 uint32_t defaultTaskBuffer[64];
@@ -38,18 +39,6 @@ osThreadId DisplayUpdateTaskHandle;
 uint32_t DisplayUpdateTaskBuffer[64];
 osStaticThreadDef_t DisplayUpdateTaskControlBlock;
 
-volatile bool button_trigger = false;
-
-typedef enum {
-  DEFAULT_TASK = 0,
-  MENU0_TASK,
-  MENU1_TASK,
-  MENU2_TASK,
-  MENU3_TASK,
-  TASK_COUNT
-} tasks_t;
-
-#define MAX_MENU_COUNT (uint8_t)(TASK_COUNT - 1)
 
 extern oled_128x32_possition_t oled_128x32_possition;
 
@@ -95,16 +84,16 @@ void StartOledSwipeMenuTask(void const* argument) {
     if (event.value.signals == OLEDSWIPESIGNAL) {
       switch (menu) {
         case 0:
-          scroll_through_display("MENU_0    ", FONT_6x8_, true, 40);
+          scroll_through_display("MENU_0    ", FONT_8x8_, 40);
           break;
         case 1:
-          scroll_through_display("MENU_1   ", FONT_6x8_, true, 40);
+          scroll_through_display("MENU_1   ", FONT_8x8_, 40);
           break;
         case 2:
-          scroll_through_display("MENU_2    ", FONT_6x8_, true, 40);
+          scroll_through_display("MENU_2    ", FONT_8x8_, 40);
           break;
         case 3:
-          scroll_through_display("MENU_3   ", FONT_6x8_, true, 40);
+          scroll_through_display("MENU_3   ", FONT_8x8_, 40);
           break;
       }
       if (menu < MAX_MENU_COUNT) {
