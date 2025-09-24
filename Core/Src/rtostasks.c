@@ -85,15 +85,19 @@ void StartOledSwipeMenuTask(void const* argument) {
       switch (menu) {
         case 0:
           scroll_through_display("MENU_0    ", FONT_8x8_, 40);
+          event.value.signals = MENU0SIGNAL;
           break;
         case 1:
           scroll_through_display("MENU_1   ", FONT_8x8_, 40);
+          event.value.signals = MENU1SIGNAL;
           break;
         case 2:
           scroll_through_display("MENU_2    ", FONT_8x8_, 40);
+          event.value.signals = MENU2SIGNAL;
           break;
         case 3:
           scroll_through_display("MENU_3   ", FONT_8x8_, 40);
+          event.value.signals = MENU3SIGNAL;
           break;
       }
       if (menu < MAX_MENU_COUNT) {

@@ -137,10 +137,8 @@ int main(void) {
   /* definition and creation of CreateTasks */
    osThreadDef(CreateTasks, StartCreateTasks, osPriorityAboveNormal, 0, 320);
    CreateTasksHandle = osThreadCreate(osThread(CreateTasks), NULL);
-  oled_128x32_Set_Position(&oled_128x32_possition, 0, 0);
-// scroll_through_display("TEST", FONT_8x8_, 80);
-//oled_128x32_DrawChar('T', FONT_8x8_, true);
-//oled_128x32_Update(oled_buffer_array);
+   oled_128x32_Set_Position(&oled_128x32_possition, 0, 0);
+
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
