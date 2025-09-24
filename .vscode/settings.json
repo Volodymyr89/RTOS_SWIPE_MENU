@@ -14,4 +14,13 @@
         "typeinfo": "c"
     },
     "C_Cpp.errorSquiggles": "enabled",
+    //c-lang beautifier
+    "[c]": {
+        "editor.defaultFormatter": "ms-vscode.cpptools"
+    },
+    "[cpp]": {
+        "editor.defaultFormatter": "ms-vscode.cpptools"
+    },
+    "editor.formatOnSave": true,
+    "C_Cpp.clang_format_fallbackStyle": "Google"
 }
