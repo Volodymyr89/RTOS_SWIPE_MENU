@@ -1,23 +1,55 @@
-#ifndef _128_32_OLED_
-#define _128_32_OLED_
+/**
+ * -------------------------------------------------------------------------------------+
+ * @desc        SSD1306 128x32 and 128x64 basic operation
+ * -------------------------------------------------------------------------------------+
+ * @source      
+ *              Copyright (C) 2025 Volodymyr Batih.
+ *              Written by Volodymyr Batih (volodymyrb89@gmail.com)
+ *
+ * @author      Volodymyr Batih
+ * @date        08.10.2025
+ * @file        SSSD1306_128x32_128x64.h
+ * @version     1.0
+ * @tested      STM32F103
+ *
+ * @depend      
+ * -------------------------------------------------------------------------------------+
+ * @descr       LCD basic initialisation, char, string functions and shift through the display (for example for different menu types)
+ * -------------------------------------------------------------------------------------+
+ * @usage       Display characters, strings and shift data across display
+ */
+
+#ifndef _128_32_64_OLED_
+#define _128_32_64_OLED_
 
 #include <string.h>
-
 #include "stdbool.h"
 #include "stdint.h"
 #include "stdlib.h"
 #include "stm32f1xx_hal.h"
 
 #define OLED_128X32
-// #define OLED_128X64
+//#define OLED_128X64
+//#define USE_5x8_FONT
+#define USE_6x8_FONT
+//#define USE_8x8_FONT
+#define TIMEOUT 5
+
+#if !defined (USE_5x8_FONT) && !defined (USE_6x8_FONT) && !defined (USE_8x8_FONT)
+#warning ################ !!!! Please define OLED FONT  !!!!!################################
+#endif
+
+#if !defined (OLED_128X32) && !defined (OLED_128X64)
+#warning ################ !!!! Please define OLED Display Type !!!!!################################
+#endif
 
 #define MAX_X (uint8_t)127
 #if defined OLED_128X32
 #define MAX_Y (uint8_t)31
-#define MEM_SIZE (uint16_t)513
+#define MEM_SIZE (uint16_t)(512 + 1)
 #else
 #define MAX_Y (uint8_t)63
-#define MEM_SIZE (uint16_t)1024
+#define MEM_SIZE (uint16_t)(1024 + 1)
 #endif
 #define OLED_I2C_ADDRESS (uint8_t)(0x3C << 1)
 
@@ -35,7 +67,7 @@
 #define SSD1306_DISPLAY_ON (uint8_t)0xAF      // Display ON in normal mode
 #define SSD1306_DISPLAY_OFF (uint8_t)0xAE     // Display OFF (sleep mode)
 #define SSD1306_DIS_ENT_DISP_ON \
-  (uint8_t)0xA4  // Entire Display ON, Output ignores RAM content
+  (uint8_t)0xA4  // Entire Display ON, Output follow RAM content
 #define SSD1306_DIS_IGNORE_RAM \
   (uint8_t)0xA5  // Resume to RAM content display, Output follows RAM content
 #define SSD1306_DIS_NORMAL \
@@ -93,12 +125,16 @@
   (uint8_t)0xE4  // Maybe SW RESET, @source
                  // https://github.com/SmingHub/Sming/issues/501
 
-typedef enum status { SSD1306_OK, SSD1306_ERROR } oled_status;
-
+typedef enum error {  
+  SSD1306_TIMEOUT,
+  SSD1306_OUT_OF_RANGE,
+  SSD1306_CHARACTER_OUT_OF_RANGE,
+  SSD1306_POSSITION_OUT_OF_MEM_SIZE
+} error_code;
 typedef struct position {
   uint16_t x_pos;
   uint16_t offset;
-} oled_128x32_possition_t;
+} oled_possition_t;
 
 typedef enum fonts { FONT_5x8_ = (uint8_t)0, FONT_6x8_, FONT_8x8_ } fonts_t;
 
@@ -107,16 +143,16 @@ extern uint8_t init_ssd1306[];
 extern I2C_HandleTypeDef hi2c1;
 extern DMA_HandleTypeDef hdma_i2c1_tx;
 extern uint8_t init_oled_array_size;
-extern oled_128x32_possition_t oled_128x32_possition;
+extern oled_possition_t oled_possition;
 
-oled_status oled_128x32_Init(uint8_t *data, uint8_t size);
-oled_status oled_128x32_Clear(void);
-oled_status oled_128x32_Set_Pixel(uint8_t x, uint8_t y);
-oled_status oled_128x32_Update(uint8_t *data);
-oled_status oled_128x32_DrawChar(char character, uint8_t fonts, bool scroll);
-oled_status oled_128x32_Set_Position(oled_128x32_possition_t *position,
+void oled_Init(uint8_t *data, uint8_t size);
+void oled_Clear(void);
+void oled_Set_Pixel(uint8_t x, uint8_t y);
+void oled_Update(uint8_t *data);
+void oled_DrawChar(char character, uint8_t fonts, bool scroll);
+void oled_Set_Position(oled_possition_t *position,
                                      uint8_t posx, uint8_t posy);
-void oled_128x32_DrawString(char *str, uint8_t fonts);
+void oled_DrawString(char *str, uint8_t fonts);
 void scroll_through_display(char *str, uint8_t fonts, uint8_t scroll_untill);
-oled_status I2C_DMA_Transmit(uint8_t *data_ptr, uint16_t size);
+void I2C_DMA_Transmit(uint8_t *data_ptr, uint16_t size, uint8_t time_out);
 #endif

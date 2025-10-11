@@ -42,7 +42,7 @@ Core/Src/system_stm32f1xx.c \
 Core/Src/sysmem.c \
 Core/Src/syscalls.c \
 Core/Src/stm32f1xx_hal_msp.c \
-lib/oled_lib/src/oled_128x32.c \
+lib/oled_lib/src/SSD1306_128x32_128x64.c \
 lib/sdcard_lib/src/sdcard_lib.c \
 Core/Src/rtostasks.c \
 FATFS/Target/user_diskio.c \

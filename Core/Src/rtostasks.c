@@ -1,6 +1,6 @@
 
 #include "font.h"
-#include "oled_128x32.h"
+#include "SSD1306_128x32_128x64.h"
 #include "stdbool.h"
 #include "rtostasks.h"
 #include "cmsis_os.h"
@@ -40,7 +40,7 @@ uint32_t DisplayUpdateTaskBuffer[64];
 osStaticThreadDef_t DisplayUpdateTaskControlBlock;
 
 
-extern oled_128x32_possition_t oled_128x32_possition;
+extern oled_possition_t oled_128x32_possition;
 
 typedef enum buttonstatus { BUTTON_PRESSED, BUTTON_IDLE } buttonstatus_t;
 
@@ -166,7 +166,7 @@ void StartDisplayUpdateTask(void const* argument) {
   /* USER CODE BEGIN StartDisplayUpdateTask */
   /* Infinite loop */
   for (;;) {
-    oled_128x32_Update(oled_buffer_array);
+    oled_Update(oled_buffer_array);
     osDelay(10);
   }
   /* USER CODE END StartDisplayUpdateTask */

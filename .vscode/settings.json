@@ -12,7 +12,8 @@
         "compare": "c",
         "cstdint": "c",
         "typeinfo": "c",
-        "stdint.h": "c"
+        "stdint.h": "c",
+        "rtostasks.h": "c"
     },
     "C_Cpp.errorSquiggles": "enabled",
     //c-lang beautifier

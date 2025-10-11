@@ -24,7 +24,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "oled_128x32.h"
+#include "SSD1306_128x32_128x64.h"
 #include "rtostasks.h"
 #include "sdcard_lib.h"
 /* USER CODE END Includes */
@@ -109,7 +109,7 @@ int main(void) {
   MX_FATFS_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-  oled_128x32_Init(
+  oled_Init(
       init_ssd1306,
       init_oled_array_size);  // NOTE, the simplicity of this init gives us
                               // proper text possition only after power down/up
@@ -137,7 +137,7 @@ int main(void) {
   /* definition and creation of CreateTasks */
    osThreadDef(CreateTasks, StartCreateTasks, osPriorityAboveNormal, 0, 320);
    CreateTasksHandle = osThreadCreate(osThread(CreateTasks), NULL);
-   oled_128x32_Set_Position(&oled_128x32_possition, 0, 0);
+   oled_Set_Position(&oled_possition, 0, 0);
 
 
   /* USER CODE BEGIN RTOS_THREADS */
