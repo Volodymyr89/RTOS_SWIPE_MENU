@@ -8,13 +8,13 @@
 volatile bool button_trigger = false;
 
 #ifdef USE_5x8_FONT
-  uint8_t font_to_set =  USE_5x8_;
+  uint8_t font_to_set = FONT_5x8_;
 #endif
 #ifdef USE_6x8_FONT
-  uint8_t font_to_set =  USE_6x8_;
+  uint8_t font_to_set = FONT_6x8_;
 #endif
 #ifdef USE_8x8_FONT
- uint8_t font_to_set =  FONT_8x8_;
+ uint8_t font_to_set = FONT_8x8_;
 #endif
 
 osThreadId defaultTaskHandle;
