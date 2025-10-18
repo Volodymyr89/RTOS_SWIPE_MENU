@@ -7,6 +7,16 @@
 
 volatile bool button_trigger = false;
 
+#ifdef USE_5x8_FONT
+  uint8_t font_to_set =  USE_5x8_;
+#endif
+#ifdef USE_6x8_FONT
+  uint8_t font_to_set =  USE_6x8_;
+#endif
+#ifdef USE_8x8_FONT
+ uint8_t font_to_set =  FONT_8x8_;
+#endif
+
 osThreadId defaultTaskHandle;
 uint32_t defaultTaskBuffer[64];
 osStaticThreadDef_t defaultTaskControlBlock;
@@ -73,6 +83,7 @@ void StartDefaultTask(void const* argument) {
   /* USER CODE END 5 */
 }
 
+
 void StartOledSwipeMenuTask(void const* argument) {
   /* USER CODE BEGIN StartOledSwipeMenuTask */
   static uint8_t menu = 0;
@@ -84,19 +95,19 @@ void StartOledSwipeMenuTask(void const* argument) {
     if (event.value.signals == OLEDSWIPESIGNAL) {
       switch (menu) {
         case 0:
-          scroll_through_display("MENU_0    ", FONT_8x8_, 40);
+          scroll_through_display("MENU_0    ", font_to_set, 40);
           event.value.signals = MENU0SIGNAL;
           break;
         case 1:
-          scroll_through_display("MENU_1   ", FONT_8x8_, 40);
+          scroll_through_display("MENU_1   ", font_to_set, 40);
           event.value.signals = MENU1SIGNAL;
           break;
         case 2:
-          scroll_through_display("MENU_2    ", FONT_8x8_, 40);
+          scroll_through_display("MENU_2    ", font_to_set, 40);
           event.value.signals = MENU2SIGNAL;
           break;
         case 3:
-          scroll_through_display("MENU_3   ", FONT_8x8_, 40);
+          scroll_through_display("MENU_3   ", font_to_set, 40);
           event.value.signals = MENU3SIGNAL;
           break;
       }

@@ -28,12 +28,16 @@
 #include "stdlib.h"
 #include "stm32f1xx_hal.h"
 
+
 #define OLED_128X32
 //#define OLED_128X64
 //#define USE_5x8_FONT
-#define USE_6x8_FONT
-//#define USE_8x8_FONT
-#define TIMEOUT 5
+//#define USE_6x8_FONT
+#define USE_8x8_FONT
+
+
+typedef enum fonts { FONT_5x8_ = (uint8_t)0, FONT_6x8_ = (uint8_t)1, FONT_8x8_ = (uint8_t)2 } fonts_t;
+#define TIMEOUT 50
 
 #if !defined (USE_5x8_FONT) && !defined (USE_6x8_FONT) && !defined (USE_8x8_FONT)
 #warning ################ !!!! Please define OLED FONT  !!!!!################################
@@ -136,7 +140,6 @@ typedef struct position {
   uint16_t offset;
 } oled_possition_t;
 
-typedef enum fonts { FONT_5x8_ = (uint8_t)0, FONT_6x8_, FONT_8x8_ } fonts_t;
 
 extern uint8_t oled_buffer_array[MEM_SIZE];
 extern uint8_t init_ssd1306[];

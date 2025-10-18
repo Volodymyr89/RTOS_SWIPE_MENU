@@ -25,6 +25,7 @@
 extern I2C_HandleTypeDef hi2c1;
 extern DMA_HandleTypeDef hdma_i2c1_tx;
 
+
 #if defined OLED_128X32
 // @var array Chache memory Lcd 4 * 128 = 512
 uint8_t oled_buffer_array[MEM_SIZE] = {SSD1306_DATA_STREAM};
@@ -172,6 +173,7 @@ void oled_DrawChar(char character, uint8_t fonts, bool scroll) {
   uint8_t columns_number = 0;
   uint8_t char_cols_lenth = 0;
   uint8_t const *chose_font_ptr = NULL;
+
 
   // Check if character is valid
   if (character < 32 || character > 126) {

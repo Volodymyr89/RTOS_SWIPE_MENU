@@ -13,7 +13,8 @@
         "cstdint": "c",
         "typeinfo": "c",
         "stdint.h": "c",
-        "rtostasks.h": "c"
+        "rtostasks.h": "c",
+        "ssd1306_128x32_128x64.h": "c"
     },
     "C_Cpp.errorSquiggles": "enabled",
     //c-lang beautifier
