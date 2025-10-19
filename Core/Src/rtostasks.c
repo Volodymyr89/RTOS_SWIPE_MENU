@@ -1,6 +1,28 @@
+/**
+ * -------------------------------------------------------------------------------------+
+ * @desc        RTOS tasks for OLED menu system with SD card support
+ * -------------------------------------------------------------------------------------+
+ * @source      
+ *              Copyright (C) 2025 Volodymyr Batih.
+ *              Written by Volodymyr Batih (volodymyrb89@gmail.com)
+ *
+ * @author      Volodymyr Batih
+ * @date        19.10.2025
+ * @file        rtostasks.c
+ * @version     1.0
+ * @tested      STM32F103
+ *
+ * @depend      
+ * -------------------------------------------------------------------------------------+
+ * @descr      This file contains RTOS tasks implementation for OLED menu system
+ * -------------------------------------------------------------------------------------+
+ * @usage      This code is intended to be used with STM32 microcontrollers for baic menu
+ *            navigation on OLED display with SD card read/write capabilities.
+ */
 
 #include "font.h"
 #include "SSD1306_128x32_128x64.h"
+#include "sdcard_lib.h"
 #include "stdbool.h"
 #include "rtostasks.h"
 #include "cmsis_os.h"
@@ -124,9 +146,11 @@ void StartOledSwipeMenuTask(void const* argument) {
 void StartMenu0Task(void const* argument) {
   /* USER CODE BEGIN StartMenu0Task */
   /* Infinite loop */
+  CreateDirectorySDCard("0:/MenuFolder", CREATE_FOLDER);
   for (;;) {
     osEvent event = osSignalWait(MENU0SIGNAL, osWaitForever);
     if (event.value.signals == MENU0SIGNAL) {
+
       osDelay(1);
     }
 
