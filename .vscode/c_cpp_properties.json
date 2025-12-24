@@ -15,7 +15,7 @@
             "configurationProvider": "ms-vscode.makefile-tools",
             "intelliSenseMode": "${default}",
             "cStandard": "c11",
-            "compilerPath": "C:/mingw64/bin/gcc.exe"
+            "compilerPath": "/usr/bin/gcc"
         }
     ],
     "version": 4

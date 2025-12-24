@@ -146,7 +146,8 @@ void StartOledSwipeMenuTask(void const* argument) {
 void StartMenu0Task(void const* argument) {
   /* USER CODE BEGIN StartMenu0Task */
   /* Infinite loop */
-  CreateDirectorySDCard("0:/MenuFolder", CREATE_FOLDER);
+// CreateDirectorySDCard("0:/menu0", CREATE_FOLDER);
+//  WriteSDCard("0:/log.txt", FA_OPEN_ALWAYS,"Menu 0 accessed\r\n");
   for (;;) {
     osEvent event = osSignalWait(MENU0SIGNAL, osWaitForever);
     if (event.value.signals == MENU0SIGNAL) {

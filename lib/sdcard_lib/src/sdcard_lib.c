@@ -24,14 +24,14 @@ FRESULT CreateDirectorySDCard (const char *filepath, SD_Create_Delete_Folder_t c
   if(f_mount(&g_sFatFs, "0:", 1) == FR_OK){            // "0:" is logical drive number
       if(createordelete == CREATE_FOLDER){
         fresult = f_mkdir(filepath);               //create directory on SD card
-     }
+      }
       else{
         fresult = f_unlink(filepath);              //delete directory on SD card
-     }
+      }
   }
   else{
-      fresult = FR_DISK_ERR;
-  } 
+    fresult = FR_DISK_ERR;
+} 
   SignalLEd(LED_OFF);
   return fresult;
 }

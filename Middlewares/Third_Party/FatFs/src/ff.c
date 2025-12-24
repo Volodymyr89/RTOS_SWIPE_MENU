@@ -2088,13 +2088,13 @@ FRESULT create_name (
 		} else {						/* SBC */
 			if (chk_chr("\"*+,:;<=>\?[]|\x7F", c))	/* Reject illegal chrs for SFN */
 				return FR_INVALID_NAME;
-			if (IsUpper(c)) {			/* ASCII large capital? */
-				b |= 2;
-			} else {
-				if (IsLower(c)) {		/* ASCII small capital? */
-					b |= 1; c -= 0x20;
-				}
-			}
+			// if (IsUpper(c)) {			/* ASCII large capital? */
+			// 	b |= 2;
+			// } else {
+			// 	if (IsLower(c)) {		/* ASCII small capital? */
+			// 		b |= 1; c -= 0x20;
+			// 	}
+			// }
 			sfn[i++] = c;
 		}
 	}
@@ -2301,7 +2301,7 @@ FRESULT find_volume (	/* FR_OK(0): successful, !=0: any error occurred */
 	*rfs = fs;							/* Return pointer to the file system object */
 
 	if (fs->fs_type) {					/* If the volume has been mounted */
-		stat = disk_status(fs->drv);
+		stat = 0; //disk_status(fs->drv);
 		if (!(stat & STA_NOINIT)) {		/* and the physical drive is kept initialized */
 			if (!_FS_READONLY && wmode && (stat & STA_PROTECT))	/* Check write protection if needed */
 				return FR_WRITE_PROTECTED;

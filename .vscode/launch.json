@@ -2,27 +2,36 @@
     // Use IntelliSense to learn about possible attributes.
     // Hover to view descriptions of existing attributes.
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+{
     "version": "0.2.0",
-
     "configurations": [
-    {
-        "cwd": "${workspaceRoot}",
-        "executable": "${workspaceRoot}/build/Generated.elf",
-        "name": "STlink Debug",
-        "request": "launch",
-        "type": "cortex-debug",
-        "device": "STM32F103C8T6",
-        "interface": "swd",
-        "servertype": "openocd",
-        "configFiles": ["/usr/share/openocd/scripts/interface/stlink.cfg", "/usr/share/openocd/scripts/target/stm32f1x.cfg",
-        ],
-        
-        "searchDir": ["C:/OpenOCD/scripts"],
-        "runToEntryPoint": "main",
-        "showDevDebugOutput": "none"
-    }
-    ],
+        {
+            "name": "STlink Debug",
+            "type": "cortex-debug",
+            "request": "launch",
 
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Generated.elf",
 
+            "device": "STM32F103C8T6",
+            "interface": "swd",
+            "servertype": "openocd",
 
+            "configFiles": [
+                "/usr/share/openocd/scripts/interface/stlink.cfg",
+                "/usr/share/openocd/scripts/target/stm32f1x.cfg"
+            ],
+
+            "searchDir": ["/usr/share/openocd/scripts"],
+
+            "runToEntryPoint": "main",
+
+            "sourceFileMap": {
+                "/media/vol/EEDC6FC9DC6F8AA3/STM32/STM32F103/Menu_SD_RTOS": "${workspaceFolder}"
+            },
+
+            "showDevDebugOutput": "none"
+        }
+    ]
 }
+
