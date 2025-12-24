@@ -1,0 +1,1 @@
+This is project to swipe text through the display (like menu does) on button pres. Starting point to any project that use info displaying and menu
