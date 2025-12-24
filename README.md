@@ -1,1 +1,1 @@
-Just a template for STM32 projects. Currently based on STM32F103. Project is ready for build and debug with cortex-debug plugin for vscode
+This is project to swipe text through the display (like menu does) on button pres. Starting point to any project that use info displaying and menu
